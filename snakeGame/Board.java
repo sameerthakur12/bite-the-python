@@ -18,12 +18,20 @@ public class Board extends JPanel implements ActionListener {
 
     private Timer timer;
 
-    private final int imgPosX[] = new int[500];
-    private final int imgPosY[] = new int[500];
+    private final int imgPosX[] = new int[ALL_DOTS];
+    private final int imgPosY[] = new int[ALL_DOTS];
+
+    private boolean leftDirection = false;
+    private boolean rightDirection = true;
+    private boolean upDirection = false;
+    private boolean downDirection = false;
 
     private int dots;
 
     Board() {
+
+        addKeyListener(new TAdapter());
+
         setBackground(new Color(0, 0, 0)); // Black Color through awt
         setFocusable(true);
 
@@ -46,8 +54,8 @@ public class Board extends JPanel implements ActionListener {
     public void initGame() {
         dots = 3;
         for (int i = 0; i < dots; i++) {
-            imgPosX[i] = 50;
-            imgPosY[i] = 50 - i * DOT_SIZE;
+            imgPosX[i] = 50 - i * DOT_SIZE;
+            imgPosY[i] = 50;
         }
         locateApple();
 
@@ -72,15 +80,66 @@ public class Board extends JPanel implements ActionListener {
         g.drawImage(apple, appleX, appleY, this);
         for (int i = 0; i < dots; i++) {
             if (i == 0)
-                g.drawImage(head, imgPosX[i], imgPosX[i], this);
+                g.drawImage(head, imgPosX[i], imgPosY[i], this);
             else
-                g.drawImage(dot, imgPosY[i], imgPosX[i], this);
+                g.drawImage(dot, imgPosX[i], imgPosY[i], this);
         }
         Toolkit.getDefaultToolkit().sync();
     }
 
-    public void actionPerformed(ActionEvent ae) {
+    public void move() {
+        for (int i = dots; i > 0; i--) {
+            imgPosX[i] = imgPosX[i - 1];
+            imgPosY[i] = imgPosY[i - 1];
+        }
+        if (leftDirection) {
+            imgPosX[0] = imgPosX[0] - DOT_SIZE;
+        }
+        if (rightDirection) {
+            imgPosX[0] = imgPosX[0] + DOT_SIZE;
+        }
+        if (upDirection) {
+            imgPosY[0] = imgPosY[0] - DOT_SIZE;
+        }
+        if (downDirection) {
+            imgPosY[0] = imgPosY[0] + DOT_SIZE;
+        }
 
+    }
+
+    public void actionPerformed(ActionEvent ae) {
+        move();
+
+        repaint();
+    }
+
+    public class TAdapter extends KeyAdapter {
+        public void keyPressed(KeyEvent e) {
+            int key = e.getKeyCode();
+            if (key == KeyEvent.VK_LEFT && !rightDirection) {
+                leftDirection = true;
+                upDirection = false;
+                downDirection = false;
+            }
+
+            if (key == KeyEvent.VK_RIGHT && !leftDirection) {
+                rightDirection = true;
+                upDirection = false;
+                downDirection = false;
+            }
+
+            if (key == KeyEvent.VK_UP && !downDirection) {
+                upDirection = true;
+                leftDirection = false;
+                rightDirection = false;
+            }
+
+            if (key == KeyEvent.VK_DOWN && !upDirection) {
+                downDirection = true;
+                leftDirection = false;
+                rightDirection = false;
+            }
+        }
     }
 
 }
